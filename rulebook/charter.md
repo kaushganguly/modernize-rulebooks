@@ -9,7 +9,7 @@
 
 ## Scope
 
-**Included:** Java (8+), .NET Framework / .NET 6+ — web apps, REST/gRPC APIs, background workers, event-driven microservices. Custom libraries used by in-scope apps are in-scope.
+**Included:** Java (8+), .NET Framework / .NET 6+ applications modernizing to .NET 10 — web apps, REST/gRPC APIs, background workers, event-driven microservices. Custom libraries used by in-scope apps are in-scope.
 
 **Excluded:** Mainframe/COBOL, desktop apps (WinForms/WPF/Electron), embedded/IoT, standalone database migrations, standalone data pipelines/ETL, Node.js and Python applications.
 

@@ -9,7 +9,7 @@ Approved target technologies for .NET and Java modernization. Defines *what is a
 | Language | Target Version | EOL Versions (must upgrade) |
 |---|---|---|
 | Java | 21+ LTS, Spring Boot 3.x | Java 8 EOL; 11/17 supported but 21+ preferred |
-| .NET | 8+ LTS | .NET Framework 4.x, .NET Core 3.1, .NET 6 end-of-support |
+| .NET | 10 | .NET Framework 4.x, .NET Core 3.1, .NET 6 end-of-support; .NET 8 must upgrade to 10 |
 
 ---
 

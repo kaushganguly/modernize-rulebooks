@@ -67,7 +67,7 @@ Example: `prod-contoso-api-app`, `prod-contoso-shared-kv`
 | Basic authentication | Credential exposure |
 | Self-signed certs (prod) | Trust chain violation |
 | Legacy Azure SDKs (Track 1) | Deprecated |
-| .NET Framework < 4.8 | EOL |
+| .NET Framework, and .NET below 10 | Target runtime is .NET 10 |
 | Java < 11 | EOL |
 | log4j 1.x | EOL, multiple known vulnerabilities |
 
