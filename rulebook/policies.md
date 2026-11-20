@@ -1,4 +1,4 @@
-# Policies — Default Modernization Rulebook
+# Policies
 
 Enforceable standards and hard boundaries for .NET and Java modernization. Every policy here is validatable against generated artifacts.
 
@@ -6,8 +6,8 @@ Enforceable standards and hard boundaries for .NET and Java modernization. Every
 
 ## Naming & Metadata Standards
 
-**Pattern:** `{env}-{app}-{service}-{resourcetype}`
-Example: `prod-contoso-api-app`, `prod-contoso-shared-kv`
+**Pattern:** Name resources `{env}-{app}-{service}-{resourcetype}`
+Example: `dev-contoso-web-app`
 
 | Segment | Values |
 |---|---|
@@ -16,25 +16,17 @@ Example: `prod-contoso-api-app`, `prod-contoso-shared-kv`
 | `{service}` | Component name (`api`, `web`) |
 | `{resourcetype}` | CAF abbreviation (`rg`, `app`, `kv`) |
 
-**Required tags** on every resource:
-
-| Tag | Example |
-|---|---|
-| `environment` | `dev`, `staging`, `production` |
-| `owner` | `platform-team` |
-| `cost-center` | `CC-4200` |
-| `workload` | `contoso-orders` |
-| `migration-wave` | `wave-2` |
+**Required tags** on every resource: `environment`, `owner`, `cost-center`, `workload`, `migration-wave`.
 
 ---
 
 ## Security Requirements
 
-**Identity:** Managed Identity required for all service-to-service auth. Use `DefaultAzureCredential`. Connection strings with embedded keys (`AccountKey=`, `SharedAccessKey=`) are prohibited. Service principal secrets permitted only for CI/CD with 90-day rotation.
+**Identity:** Use Managed Identity and `DefaultAzureCredential` for Azure access. Use a system-assigned managed identity and Azure RBAC. Managed Identity required for all service-to-service auth. Credentials, passwords, and connection secrets must not be committed to source control. Connection strings with embedded keys (`AccountKey=`, `SharedAccessKey=`) are prohibited. Service principal secrets permitted only for CI/CD with 90-day rotation.
 
-**Secrets:** Azure Key Vault required. No secrets in source, config files, or env vars. Key Vault access via RBAC (Secrets User / Crypto User), not access policies.
+**Secrets:** Store secrets in Azure Key Vault. No secrets in source, config files, or env vars. Key Vault access via RBAC (Secrets User / Crypto User); Key Vault access policies and shared keys must not be used.
 
-**Network:** Private endpoints for all data services. NSGs on every subnet. No public IPs on workloads — route through App Gateway, Front Door, or APIM. TLS 1.2+ enforced; TLS 1.0/1.1 prohibited.
+**Network:** Use HTTPS and TLS 1.2 or higher. Disable FTP. Keep Blob containers private. A public SQL endpoint password and a Service Bus SharedAccessKey must not be used. Private endpoints for all data services. NSGs on every subnet. No public IPs on workloads — route through App Gateway, Front Door, or APIM. TLS 1.0/1.1 prohibited.
 
 **Encryption:** At rest — platform-managed keys default; CMK via Key Vault for confidential/regulated data. In transit — TLS 1.2+ mandatory.
 
@@ -53,7 +45,7 @@ Example: `prod-contoso-api-app`, `prod-contoso-shared-kv`
 
 **Data residency:** Approved regions only (see Guardrails). No cross-region replication without override.
 
-**Audit logging:** Diagnostic settings on all data-plane operations. Central Log Analytics workspace. 90-day online retention, 1-year archive.
+**Audit logging:** Send diagnostic logs to Log Analytics. Diagnostic settings on all data-plane operations. Central Log Analytics workspace. 90-day online retention, 1-year archive.
 
 ---
 
@@ -63,11 +55,20 @@ Example: `prod-contoso-api-app`, `prod-contoso-shared-kv`
 
 | Technology | Reason |
 |---|---|
+| .NET Framework, including 4.8, and .NET below 10 | Target runtime is .NET 10 |
+| ASP.NET MVC 5 and System.Web, including HttpPostedFileBase and Server.MapPath | — |
+| SQL Server LocalDB | — |
+| MSMQ and System.Messaging | — |
 | FTP / FTPS | Insecure; use managed storage |
 | Basic authentication | Credential exposure |
+| Legacy Azure SDKs in the Microsoft.Azure.* (Track 1) family | Deprecated |
+| Containers, Container Apps, AKS, and App Service on Windows | — |
+| App Service Free, Shared, and Basic plans | — |
+| Azure SQL Basic and DTU tiers for new databases | — |
+| Service Bus Basic | — |
+| App Configuration Free for shared environments | — |
+| Log Analytics Free, Standalone, and PerNode SKUs | — |
 | Self-signed certs (prod) | Trust chain violation |
-| Legacy Azure SDKs (Track 1) | Deprecated |
-| .NET Framework, and .NET below 10 | Target runtime is .NET 10 |
 | Java < 11 | EOL |
 | log4j 1.x | EOL, multiple known vulnerabilities |
 
@@ -76,30 +77,54 @@ Example: `prod-contoso-api-app`, `prod-contoso-shared-kv`
 | Pattern | Reason |
 |---|---|
 | Hardcoded secrets/credentials | Security violation |
-| Embedded connection keys | Use Managed Identity |
+| Connection strings with passwords, AccountKey, or SharedAccessKey | Use Managed Identity |
+| Portal-only resources | Provision all infrastructure with Bicep |
+| Logging secrets or personal data | Do not log secrets or personal data |
 | `SELECT *` | Performance/coupling risk |
 
 ### Required Elements
 
 Every generated service code must include:
-- `/health` (liveness) and `/ready` (readiness) endpoints
-- OpenTelemetry or Azure Monitor structured logging
+- `/health` and `/ready` endpoints
+- Logs, metrics, and traces emitted with OpenTelemetry and Azure Monitor
 - Graceful shutdown (SIGTERM / cancellation token)
 - Retry with exponential backoff + jitter for external calls
 
+#### Cloud Resources
+
+- All infrastructure provisioned with Bicep
+- Staging deployment slot for zero-downtime production cutover
+- Diagnostic logs sent to Log Analytics
+
+#### Approved Azure SKUs
+
+Apply these tiers to every application. Do not select a SKU below the minimum.
+
+| Service | Approved SKU |
+|---|---|
+| App Service plan | Standard (S1) or Premium v3 (P0v3 or larger) |
+| Azure SQL Database | General Purpose; Serverless General Purpose allowed outside production |
+| Service Bus | Standard or Premium |
+| Storage account | StorageV2; Standard_LRS outside production; Standard_ZRS or Standard_GRS in production; Premium_LRS only when low latency is required |
+| Key Vault | Standard; Premium only when HSM keys are required |
+| App Configuration | Standard |
+| Log Analytics | PerGB2018 |
+
 ### Approved Regions
 
-`eastus`, `eastus2`, `westus2`, `westeurope`, `northeurope` — override per org as needed.
+`eastus`, `eastus2`, `westus2` — deploy only in these regions.
 
 ---
 
 ## Validation & Quality Gates
 
-**Required scanners:** Container image scanning (Trivy or equivalent), dependency vulnerability scanning (Dependabot or equivalent).
+**Build and test:** Build the application and run its tests after code changes.
+
+**Required scanners:** Container image scanning (Trivy or equivalent), dependency vulnerability scanning (Dependabot or equivalent). Scan dependencies.
 
 **Pipeline gates:** Build, unit tests, code analysis, dependency scan, container scan, staging deployment, smoke tests, production deployment with approval gate. Minimum 80% code coverage.
 
-**Confidence thresholds:** No High or Critical findings in dependency scan before production deployment.
+**Confidence thresholds:** No High or Critical findings in dependency scan before production.
 
 ---
 

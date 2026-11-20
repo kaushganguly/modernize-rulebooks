@@ -1,9 +1,8 @@
-# Charter — Default Modernization Rulebook
+# Charter
 
 ## Metadata
 
-- **Name:** `azure-app-modernization-default`
-- **Description:** Default rulebook for modernizing .NET and Java applications to Azure App Service, Container Apps, or AKS
+- **Name:** My Org Modernization Policies
 
 ---
 
@@ -31,13 +30,10 @@ Supported strategies: **Rehost** (lift-and-shift, no code changes), **Replatform
 
 | App Type | Strategy | Target | Override |
 |---|---|---|---|
-| Stateless web apps / APIs (containerized) | Replatform | Container Apps | Complex orchestration → AKS |
+| ASP.NET MVC on .NET Framework 4.8 | Refactor | ASP.NET Core on .NET 10, hosted on Azure App Service on Linux | — |
 | Stateless web apps / APIs (non-containerized) | Replatform | App Service | — |
-| Apps with OS-level dependencies (COM, registry, custom installers) | Rehost | App Service Managed Instance | Can containerize → Container Apps or AKS |
-| Stateful monoliths | Refactor | Container Apps + backing services | Cannot decompose in timeline → App Service |
-| Legacy (EOL framework) | Refactor | Container Apps on supported runtime | OS dependencies → App Service MI |
-| Background workers / jobs | Replatform | Container Apps | Complex orchestration → AKS |
-| Event-driven / messaging | Replatform | Container Apps + Service Bus | Complex orchestration → AKS |
+| Stateful monoliths | Refactor | App Service + backing services | — |
+| Legacy (EOL framework) | Refactor | App Service on supported runtime | — |
 
 **Decision sequence:** Match app to table row → apply default unless override met → escalate to architecture review if no match.
 
@@ -51,7 +47,7 @@ Supported strategies: **Rehost** (lift-and-shift, no code changes), **Replatform
 | 2 | Zero data loss | Validated data migration and rollback plan before cutover |
 | 3 | Reversibility | Prefer reversible steps; no one-way doors without sign-off |
 | 4 | Least privilege | Azure RBAC + managed identities; no shared credentials |
-| 5 | Infrastructure as code | All infra in Bicep or Terraform; no portal-only resources |
+| 5 | Infrastructure as code | All infra in Bicep; no portal-only resources |
 | 6 | Observability | Structured logs, metrics, distributed traces via Azure Monitor |
 | 7 | Managed services | Managed databases, caches, brokers over self-hosted |
 | 8 | Minimize blast radius | Small independent waves; resource group isolation |
