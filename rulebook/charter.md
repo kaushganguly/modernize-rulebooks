@@ -8,17 +8,18 @@
 
 ## Scope
 
-**Included:** Java (8+), .NET Framework / .NET 6+ applications modernizing to .NET 10 — web apps, REST/gRPC APIs, background workers, event-driven microservices. Custom libraries used by in-scope apps are in-scope.
+**Included:** .NET and Java web applications, HTTP APIs, and background workers. In-scope .NET applications modernize to .NET 10; in-scope Java applications modernize to Java 21 LTS. Custom libraries used by in-scope apps are in-scope.
 
-**Excluded:** Mainframe/COBOL, desktop apps (WinForms/WPF/Electron), embedded/IoT, standalone database migrations, standalone data pipelines/ETL, Node.js and Python applications.
+**Excluded:** Mainframe/COBOL, desktop apps (WinForms/WPF/Electron), mobile applications, embedded/IoT, standalone database migrations, standalone data pipelines/ETL, Node.js and Python applications.
 
 **Constraints:**
 
 | Constraint | Rule |
 |---|---|
-| Traffic | Production apps require zero-downtime migration (blue-green, canary) |
+| Applicability | Apply a rule only when the application matches its precondition |
+| Traffic | Production cutover uses a zero-downtime mechanism such as a deployment slot, blue-green deployment, or canary release |
 | Timelines | Target 90-day execution cycles per wave |
-| Compliance | Regulated apps (PCI-DSS, HIPAA, FedRAMP) must preserve compliance posture |
+| Compliance | If a repository identifies PCI-DSS, HIPAA, or FedRAMP scope, preserve that compliance posture; do not invent a regime the repository does not identify |
 
 ---
 
@@ -47,7 +48,7 @@ Supported strategies: **Rehost** (lift-and-shift, no code changes), **Replatform
 | 2 | Zero data loss | Validated data migration and rollback plan before cutover |
 | 3 | Reversibility | Prefer reversible steps; no one-way doors without sign-off |
 | 4 | Least privilege | Azure RBAC + managed identities; no shared credentials |
-| 5 | Infrastructure as code | All infra in Bicep; no portal-only resources |
+| 5 | Infrastructure as code | All infra in Bicep or Terraform; no portal-only resources |
 | 6 | Observability | Structured logs, metrics, distributed traces via Azure Monitor |
 | 7 | Managed services | Managed databases, caches, brokers over self-hosted |
 | 8 | Minimize blast radius | Small independent waves; resource group isolation |

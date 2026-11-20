@@ -8,7 +8,7 @@ Approved target technologies for .NET and Java modernization. Defines *what is a
 
 | Language | Target Version | EOL Versions (must upgrade) |
 |---|---|---|
-| Java | 21+ LTS, Spring Boot 3.x | Java 8 EOL; 11/17 supported but 21+ preferred |
+| Java | 21 LTS, Spring Boot 3.x | Java below 21 must upgrade |
 | .NET | 10 (ASP.NET MVC on .NET Framework 4.8 upgrades to ASP.NET Core on .NET 10) | .NET Framework 4.x, .NET Core 3.1, .NET 6 end-of-support; .NET 8 must upgrade to 10 |
 
 ---
@@ -17,7 +17,10 @@ Approved target technologies for .NET and Java modernization. Defines *what is a
 
 | Workload Type | Target | Selection Rule |
 |---|---|---|
-| ASP.NET Core web apps (upgraded from ASP.NET MVC on .NET Framework 4.8) | **Azure App Service on Linux** | Use a staging deployment slot for zero-downtime production cutover |
+| Non-containerized web applications and APIs | **Azure App Service** | Default for non-containerized web apps and APIs |
+| Containerized stateless applications | **Azure Container Apps** | Containerized stateless workloads |
+| Applications that need a full Kubernetes control plane | **Azure Kubernetes Service** | Full Kubernetes control plane required |
+| ASP.NET Core web apps (upgraded from ASP.NET MVC on .NET Framework 4.8) | **Azure App Service on Linux** | .NET applications on App Service use Linux unless a Windows-only dependency remains after migration; use a zero-downtime mechanism (deployment slot, blue-green deployment, or canary release) for production cutover |
 
 ---
 ## Target Data Services
