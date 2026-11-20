@@ -1,25 +1,25 @@
-# Charter — Default Modernization Rulebook
+# Charter
 
 ## Metadata
 
-- **Name:** `azure-app-modernization-default`
-- **Description:** Default rulebook for modernizing .NET and Java applications to Azure App Service, Container Apps, or AKS
+- **Name:** Contoso Organization Modernization Policies
 
 ---
 
 ## Scope
 
-**Included:** Java (8+), .NET Framework / .NET 6+ applications modernizing to .NET 10 — web apps, REST/gRPC APIs, background workers, event-driven microservices. Custom libraries used by in-scope apps are in-scope.
+**Included:** .NET and Java web applications, HTTP APIs, and background workers. In-scope .NET applications modernize to .NET 10; in-scope Java applications modernize to Java 21 LTS. Custom libraries used by in-scope apps are in-scope.
 
-**Excluded:** Mainframe/COBOL, desktop apps (WinForms/WPF/Electron), embedded/IoT, standalone database migrations, standalone data pipelines/ETL, Node.js and Python applications.
+**Excluded:** Mainframe/COBOL, desktop apps (WinForms/WPF/Electron), mobile applications, embedded/IoT, standalone database migrations, standalone data pipelines/ETL, Node.js and Python applications.
 
 **Constraints:**
 
 | Constraint | Rule |
 |---|---|
-| Traffic | Production apps require zero-downtime migration (blue-green, canary) |
+| Applicability | Apply a rule only when the application matches its precondition |
+| Traffic | Production cutover uses a zero-downtime mechanism such as a deployment slot, blue-green deployment, or canary release |
 | Timelines | Target 90-day execution cycles per wave |
-| Compliance | Regulated apps (PCI-DSS, HIPAA, FedRAMP) must preserve compliance posture |
+| Compliance | If a repository identifies PCI-DSS, HIPAA, or FedRAMP scope, preserve that compliance posture; do not invent a regime the repository does not identify |
 
 ---
 
@@ -29,15 +29,18 @@ Of the 6R strategies, this rulebook covers **Rehost**, **Replatform**, and **Ref
 
 Supported strategies: **Rehost** (lift-and-shift, no code changes), **Replatform** (minimal code changes — containerize, adopt managed services), **Refactor** (modify code/architecture — decompose, upgrade).
 
+Match the application to the first fitting row. A workload row beats the generic legacy row, so a non-containerized web application stays on App Service even when its framework is end of life.
+
 | App Type | Strategy | Target | Override |
 |---|---|---|---|
-| Stateless web apps / APIs (containerized) | Replatform | Container Apps | Complex orchestration → AKS |
+| ASP.NET MVC on .NET Framework 4.8 | Refactor | ASP.NET Core on .NET 10, hosted on Azure App Service on Linux | — |
+| Stateless web apps / APIs (containerized) | Replatform | Container Apps | Complex orchestration goes to AKS |
 | Stateless web apps / APIs (non-containerized) | Replatform | App Service | — |
-| Apps with OS-level dependencies (COM, registry, custom installers) | Rehost | App Service Managed Instance | Can containerize → Container Apps or AKS |
-| Stateful monoliths | Refactor | Container Apps + backing services | Cannot decompose in timeline → App Service |
-| Legacy (EOL framework) | Refactor | Container Apps on supported runtime | OS dependencies → App Service MI |
-| Background workers / jobs | Replatform | Container Apps | Complex orchestration → AKS |
-| Event-driven / messaging | Replatform | Container Apps + Service Bus | Complex orchestration → AKS |
+| Apps with OS-level dependencies (COM, registry, custom installers) | Rehost | App Service Managed Instance | If it can be containerized, use Container Apps or AKS |
+| Stateful monoliths | Refactor | Container Apps plus backing services | If it cannot be decomposed in the timeline, use App Service |
+| Legacy (end-of-life framework) | Refactor | Supported runtime on the compute target selected above | OS-level dependencies go to App Service Managed Instance |
+| Background workers / jobs | Replatform | Container Apps | Complex orchestration goes to AKS |
+| Event-driven / messaging | Replatform | Container Apps plus Service Bus | Complex orchestration goes to AKS |
 
 **Decision sequence:** Match app to table row → apply default unless override met → escalate to architecture review if no match.
 
