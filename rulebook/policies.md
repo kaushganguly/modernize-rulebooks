@@ -7,7 +7,7 @@ Enforceable standards and hard boundaries for .NET and Java modernization. Every
 ## Naming & Metadata Standards
 
 **Pattern:** Name resources `{env}-{app}-{service}-{resourcetype}`
-Example: `dev-contoso-web-app`
+Example: `dev-orders-web-app`
 
 | Segment | Values |
 |---|---|
@@ -85,11 +85,11 @@ Example: `dev-contoso-web-app`
 
 ### Required Elements
 
-Every generated service code must include:
+Required:
 - `/health` and `/ready` endpoints
 - Logs, metrics, and traces emitted with OpenTelemetry and Azure Monitor
 - Graceful shutdown (SIGTERM / cancellation token)
-- Retry with exponential backoff + jitter for external calls
+- Retry calls to Azure services with exponential backoff and jitter
 
 #### Cloud Resources
 
@@ -140,7 +140,7 @@ General principles:
 
 ### .NET
 - Sync-over-async (`Task.Result`, `.GetAwaiter().GetResult()`) — deadlock risk
-- `new HttpClient()` — socket exhaustion; use `IHttpClientFactory`
+- Use the platform dependency-injection container and `IHttpClientFactory`; do not construct a new `HttpClient`
 - `Thread.Sleep` in async paths — blocks threadpool; use `Task.Delay`
 - Catch-all `catch(Exception)` without rethrow — swallows errors
 
