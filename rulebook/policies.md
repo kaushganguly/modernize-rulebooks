@@ -58,17 +58,17 @@ Example: `dev-contoso-web-app`
 | Technology | Reason |
 |---|---|
 | .NET Framework, including 4.8, and .NET below 10 | Target runtime is .NET 10 |
-| ASP.NET MVC 5 and System.Web, including HttpPostedFileBase and Server.MapPath | — |
-| SQL Server LocalDB | — |
-| MSMQ and System.Messaging | — |
+| ASP.NET MVC 5 and System.Web, including HttpPostedFileBase and Server.MapPath | Not supported on the approved runtime |
+| SQL Server LocalDB as a deployed runtime | Not available as an Azure runtime |
+| MSMQ and System.Messaging | Windows-only and unavailable on the approved runtime |
 | FTP / FTPS | Insecure; use managed storage |
 | Basic authentication | Credential exposure |
 | Legacy Azure SDKs in the Microsoft.Azure.* (Track 1) family | Deprecated |
-| App Service Free, Shared, and Basic plans | — |
-| Azure SQL Basic and DTU tiers for new databases | — |
-| Service Bus Basic | — |
-| App Configuration Free for shared environments | — |
-| Log Analytics Free, Standalone, and PerNode SKUs | — |
+| App Service Free, Shared, and Basic plans | Do not support deployment slots |
+| Azure SQL Basic and DTU tiers for new databases | Not an approved SKU |
+| Service Bus Basic | Missing the enterprise features required by this standard |
+| App Configuration Free for shared environments | No service-level agreement for shared configuration |
+| Log Analytics Free, Standalone, and PerNode SKUs | Retired pricing tiers |
 | Self-signed certificates in production | Trust chain violation |
 | Java below 21 for applications in modernization scope | Target runtime is Java 21 LTS |
 | log4j 1.x | EOL, multiple known vulnerabilities |

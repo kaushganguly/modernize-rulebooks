@@ -17,12 +17,13 @@ Approved target technologies for .NET and Java modernization. Defines *what is a
 
 | Workload Type | Target | Selection Rule |
 |---|---|---|
-| Non-containerized web applications and APIs | **Azure App Service** | Default for non-containerized web apps and APIs |
-| Containerized stateless applications | **Azure Container Apps** | Containerized stateless workloads |
-| Applications that need a full Kubernetes control plane | **Azure Kubernetes Service** | Full Kubernetes control plane required |
-| ASP.NET Core web apps (upgraded from ASP.NET MVC on .NET Framework 4.8) | **Azure App Service on Linux** | .NET applications on App Service use Linux unless a Windows-only dependency remains after migration; use a zero-downtime mechanism (deployment slot, blue-green deployment, or canary release) for production cutover |
-
+| Containerized stateless apps / APIs | **Azure Container Apps** | Scale-to-zero and managed ingress. No full Kubernetes control plane is required |
+| Complex orchestration, multi-container | **Azure Kubernetes Service** | Full Kubernetes control plane, custom networking, or a service mesh is required |
+| Non-containerized web apps | **Azure App Service** | Platform-managed TLS and deployment slots. Lowest migration friction |
+| Apps with OS-level dependencies | **Azure App Service Managed Instance** | COM, registry, custom installers, or RDP access via Bastion. Lift-and-improve with OS control |
+| ASP.NET Core web apps (upgraded from ASP.NET MVC on .NET Framework 4.8) | **Azure App Service on Linux** | .NET applications on App Service use Linux unless a Windows-only dependency remains after migration; use a zero-downtime mechanism (deployment slot, blue-green deployment, or canary release) for production cutover |`n`n---
 ---
+
 ## Target Data Services
 
 Backing services for modernized applications — not standalone migration targets.
@@ -68,3 +69,5 @@ Source → target mappings for .NET and Java task generation.
 | Config (Java) | `application.properties`, hardcoded | Azure App Configuration + Key Vault |
 | DI (.NET) | Autofac, Unity, Ninject | Built-in `Microsoft.Extensions.DependencyInjection` |
 | HTTP (.NET) | Raw `HttpClient`, `WebClient`, `RestSharp` | `IHttpClientFactory` with resilience policies |
+
+

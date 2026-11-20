@@ -2,7 +2,7 @@
 
 ## Metadata
 
-- **Name:** My Org Modernization Policies
+- **Name:** Contoso Organization Modernization Policies
 
 ---
 
@@ -29,12 +29,18 @@ Of the 6R strategies, this rulebook covers **Rehost**, **Replatform**, and **Ref
 
 Supported strategies: **Rehost** (lift-and-shift, no code changes), **Replatform** (minimal code changes — containerize, adopt managed services), **Refactor** (modify code/architecture — decompose, upgrade).
 
+Match the application to the first fitting row. A workload row beats the generic legacy row, so a non-containerized web application stays on App Service even when its framework is end of life.
+
 | App Type | Strategy | Target | Override |
 |---|---|---|---|
 | ASP.NET MVC on .NET Framework 4.8 | Refactor | ASP.NET Core on .NET 10, hosted on Azure App Service on Linux | — |
+| Stateless web apps / APIs (containerized) | Replatform | Container Apps | Complex orchestration goes to AKS |
 | Stateless web apps / APIs (non-containerized) | Replatform | App Service | — |
-| Stateful monoliths | Refactor | App Service + backing services | — |
-| Legacy (EOL framework) | Refactor | App Service on supported runtime | — |
+| Apps with OS-level dependencies (COM, registry, custom installers) | Rehost | App Service Managed Instance | If it can be containerized, use Container Apps or AKS |
+| Stateful monoliths | Refactor | Container Apps plus backing services | If it cannot be decomposed in the timeline, use App Service |
+| Legacy (end-of-life framework) | Refactor | Supported runtime on the compute target selected above | OS-level dependencies go to App Service Managed Instance |
+| Background workers / jobs | Replatform | Container Apps | Complex orchestration goes to AKS |
+| Event-driven / messaging | Replatform | Container Apps plus Service Bus | Complex orchestration goes to AKS |
 
 **Decision sequence:** Match app to table row → apply default unless override met → escalate to architecture review if no match.
 
