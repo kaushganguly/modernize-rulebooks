@@ -7,7 +7,7 @@ Enforceable standards and hard boundaries for .NET and Java modernization. Every
 ## Naming & Metadata Standards
 
 **Pattern:** Name resources `{env}-{app}-{service}-{resourcetype}`
-Example: `dev-contoso-web-app`
+Example: `dev-orders-web-app`
 
 | Segment | Values |
 |---|---|
@@ -24,9 +24,9 @@ Example: `dev-contoso-web-app`
 
 **Identity:** Use Managed Identity and `DefaultAzureCredential` for Azure access. Use a system-assigned managed identity and Azure RBAC. Managed Identity required for all service-to-service auth. Credentials, passwords, and connection secrets must not be committed to source control. Connection strings with embedded keys (`AccountKey=`, `SharedAccessKey=`) are prohibited. Service principal secrets permitted only for CI/CD with 90-day rotation.
 
-**Secrets:** Store secrets in Azure Key Vault. No secrets in source, config files, or env vars. Key Vault access via RBAC (Secrets User / Crypto User); Key Vault access policies and shared keys must not be used.
+**Secrets:** Store secrets in Azure Key Vault. No secrets in source, config files, or env vars. Enforce Azure RBAC everywhere; Key Vault access via RBAC (Secrets User / Crypto User); disable Key Vault access policies and storage shared-key access.
 
-**Network:** Use HTTPS and TLS 1.2 or higher. Disable FTP. Keep Blob containers private. A SQL password, a storage AccountKey, and a Service Bus SharedAccessKey must not be used. Private endpoints for all data services. NSGs on every subnet. No public IPs on workloads — route through App Gateway, Front Door, or APIM. TLS 1.0/1.1 prohibited.
+**Network:** Use HTTPS and TLS 1.2 or higher. Disable FTP/FTPS and public Blob container access. A SQL password, a storage AccountKey, and a Service Bus SharedAccessKey must not be used. Use Private Endpoints for data and secret services (SQL, Storage, Key Vault, Service Bus) in production. NSGs on every subnet. No public IPs on workloads — route through App Gateway, Front Door, or APIM. TLS 1.0/1.1 prohibited.
 
 **Encryption:** At rest — platform-managed keys default; CMK via Key Vault for confidential/regulated data. In transit — TLS 1.2+ mandatory.
 
@@ -36,7 +36,7 @@ Example: `dev-contoso-web-app`
 
 **Baseline:** WAF and CIS Azure Foundations Benchmark.
 
-**Regulatory regimes:** If a repository identifies PCI-DSS, HIPAA, or FedRAMP scope, preserve that compliance posture. Do not invent a regime the repository does not identify.
+**Regulatory regimes:** When a workload declares PCI-DSS, HIPAA, or APRA CPS 234 scope, preserve its compliance posture and audit controls without introducing unrelated regimes.
 
 **Data classification:**
 
@@ -62,7 +62,7 @@ Example: `dev-contoso-web-app`
 | SQL Server LocalDB as a deployed runtime | Not available as an Azure runtime |
 | MSMQ and System.Messaging | Windows-only and unavailable on the approved runtime |
 | FTP / FTPS | Insecure; use managed storage |
-| Basic authentication | Credential exposure |
+| Basic authentication, hardcoded credentials, and key-based connection strings | Security violation; use Managed Identity |
 | Legacy Azure SDKs in the Microsoft.Azure.* (Track 1) family | Deprecated |
 | App Service Free, Shared, and Basic plans | Do not support deployment slots |
 | Azure SQL Basic and DTU tiers for new databases | Not an approved SKU |
@@ -85,41 +85,47 @@ Example: `dev-contoso-web-app`
 
 ### Required Elements
 
-Every generated service code must include:
+Required:
 - `/health` and `/ready` endpoints
 - Logs, metrics, and traces emitted with OpenTelemetry and Azure Monitor
 - Graceful shutdown (SIGTERM / cancellation token)
-- Retry with exponential backoff + jitter for external calls
+- Retry all external and Azure service calls with exponential backoff and jitter
 
 #### Cloud Resources
 
 - All infrastructure provisioned with Bicep or Terraform
 - Production cutover uses a zero-downtime mechanism such as a deployment slot, blue-green deployment, or canary release
 - Diagnostic logs sent to Log Analytics
+- Structured logs, metrics, and distributed traces sent to Azure Monitor and a central Log Analytics workspace
 
 #### Approved Azure SKUs
 
 Apply these tiers to every application. Do not select a SKU below the minimum.
 
-| Service | Approved SKU |
-|---|---|
-| App Service plan | Standard (S1) or Premium v3 (P0v3 or larger) |
-| Azure SQL Database | General Purpose; Serverless General Purpose allowed outside production |
-| Service Bus | Standard or Premium |
-| Storage account | StorageV2; Standard_LRS outside production; Standard_ZRS or Standard_GRS in production; Premium_LRS only when low latency is required |
-| Key Vault | Standard; Premium only when HSM keys are required |
-| App Configuration | Standard |
-| Log Analytics | PerGB2018 (pay-as-you-go ingestion tier) |
+| Service | Non-Production | Production (Minimum) |
+|---|---|---|
+| App Service plan | Standard (S1) | Premium v3 (P0v3 or larger) |
+| Azure SQL Database | General Purpose (Serverless allowed) | General Purpose (Provisioned) |
+| Azure Managed Redis | Balanced (B0) | Balanced (B1 or larger) |
+| Service Bus | Standard | Standard or Premium |
+| Storage account (`StorageV2`) | `Standard_LRS` | `Standard_ZRS` or `Standard_GRS` (`Premium_LRS` for low latency) |
+| Key Vault | Standard | Standard (Premium only when HSM keys are required) |
+| App Configuration | Standard | Standard |
+| Log Analytics | `PerGB2018` (pay-as-you-go) | `PerGB2018` (pay-as-you-go) |
 
 ### Approved Regions
 
-`eastus`, `eastus2`, `westus2` — deploy only in these regions.
+`australiaeast`, `australiasoutheast` — deploy only in these regions (AU data residency).
 
 ---
 
 ## Validation & Quality Gates
 
-**Build and test:** Build the application and run its tests after every code change.
+**Build and test:** Build the application and run unit/integration tests after every code change.
+
+**Template validation:** Validate all Bicep or Terraform templates before deployment.
+
+**Smoke tests:** Verify smoke tests on a staging slot or preview revision before production cutover.
 
 **Required scanners:** Container image scanning (Trivy or equivalent) only when the selected target is containerized; dependency vulnerability scanning (Dependabot or equivalent). Scan dependencies before production.
 
@@ -140,7 +146,7 @@ General principles:
 
 ### .NET
 - Sync-over-async (`Task.Result`, `.GetAwaiter().GetResult()`) — deadlock risk
-- `new HttpClient()` — socket exhaustion; use `IHttpClientFactory`
+- Use the platform dependency-injection container and `IHttpClientFactory`; do not construct a new `HttpClient`
 - `Thread.Sleep` in async paths — blocks threadpool; use `Task.Delay`
 - Catch-all `catch(Exception)` without rethrow — swallows errors
 
