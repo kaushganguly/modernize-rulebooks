@@ -18,7 +18,7 @@ Approved target technologies for .NET and Java modernization. Defines *what is a
 | Workload Type | Target | Selection Rule |
 |---|---|---|
 | Containerized stateless apps / APIs | **Azure Container Apps** | Scale-to-zero and managed ingress. No full Kubernetes control plane is required |
-| Complex orchestration, multi-container | **Azure Kubernetes Service** | Full Kubernetes control plane, custom networking, or a service mesh is required |
+| Complex orchestration, multi-container | **Azure Kubernetes Service** | Reserved for complex multi-container orchestration, custom networking, or service mesh requirements; full Kubernetes control plane is required |
 | Non-containerized web apps | **Azure App Service** | Platform-managed TLS and deployment slots. Lowest migration friction |
 | Apps with OS-level dependencies | **Azure App Service Managed Instance** | COM, registry, custom installers, or RDP access via Bastion. Lift-and-improve with OS control |
 | ASP.NET Core web apps (upgraded from ASP.NET MVC on .NET Framework 4.8) | **Azure App Service on Linux** | .NET applications on App Service use Linux unless a Windows-only dependency remains after migration; use a zero-downtime mechanism (deployment slot, blue-green deployment, or canary release) for production cutover |
@@ -36,8 +36,8 @@ Backing services for modernized applications — not standalone migration target
 | MySQL | **Azure Database for MySQL Flexible Server** | Default for MySQL |
 | Oracle, other RDBMS | Evaluate case-by-case | Prefer Azure SQL or PostgreSQL |
 | MongoDB, DynamoDB, document stores | **Azure Cosmos DB** | Multi-model NoSQL; select appropriate API |
-| Memcached, self-hosted Redis, in-process caches | **Azure Cache for Redis** | Distributed caching and session state |
-| File shares, NFS, local disk (including local disk uploads) | **Azure Blob Storage** | Unstructured data; Hot/Cool/Archive tiers |
+| Memcached, self-hosted Redis, in-process caches | **Azure Managed Redis** | Distributed caching and session state |
+| File shares, NFS, local disk (including local disk uploads) | **Azure Blob Storage** | Unstructured data; Hot/Cool/Archive tiers; Azure Files only if SMB/NFS mount is required |
 | SMB file shares | **Azure Files** | When SMB/NFS mount semantics required |
 
 ---
