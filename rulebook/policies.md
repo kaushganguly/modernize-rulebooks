@@ -63,7 +63,7 @@ Example: `dev-orders-web-app`
 | MSMQ and System.Messaging | Windows-only and unavailable on the approved runtime |
 | FTP / FTPS | Insecure; use managed storage |
 | Basic authentication, hardcoded credentials, and key-based connection strings | Security violation; use Managed Identity |
-| Legacy Azure SDKs in the Microsoft.Azure.* (Track 1) family | Deprecated |
+| Legacy Azure SDKs (`Microsoft.Azure.*`, `com.microsoft.azure:*`) (Track 1) | Deprecated Track 1 libraries |
 | App Service Free, Shared, and Basic plans | Do not support deployment slots |
 | Azure SQL Basic and DTU tiers for new databases | Not an approved SKU |
 | Service Bus Basic | Missing the enterprise features required by this standard |
@@ -80,7 +80,7 @@ Example: `dev-orders-web-app`
 | Hardcoded secrets/credentials | Security violation |
 | Connection strings with passwords, AccountKey, or SharedAccessKey | Use Managed Identity |
 | Portal-only resources | Provision all infrastructure with Bicep or Terraform |
-| Logging secrets or personal data | Do not log secrets or personal data |
+| Logging secrets, tokens, or personal data (PII) | Do not log secrets, tokens, or personal data (PII) |
 | `SELECT *` | Performance/coupling risk |
 
 ### Required Elements
